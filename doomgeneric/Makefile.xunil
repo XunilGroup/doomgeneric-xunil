@@ -15,12 +15,10 @@ endif
 ifeq ($(KARCH),aarch64)
     RAW_CC := aarch64-linux-gnu-gcc
     ARCH_FLAGS := -march=armv8-a -mabi=lp64
-    SYS_INCLUDES := /usr/include /usr/aarch64-linux-gnu/include
     MOLD_FLAGS := -fuse-ld=mold -B$(shell dirname $(shell which mold))
 else ifeq ($(KARCH),x86_64)
     RAW_CC := gcc
     ARCH_FLAGS := -m64 -mno-mmx -mno-avx
-    SYS_INCLUDES := /usr/include /usr/include/x86_64-linux-gnu
     MOLD_FLAGS := -fuse-ld=mold
 else
     $(error Error: Unsupported KARCH: $(KARCH))
@@ -28,6 +26,7 @@ endif
 
 CC := ccache $(RAW_CC)
 GCC_INCLUDES := $(shell $(RAW_CC) -print-file-name=include)
+SYS_INCLUDES := $(shell echo | $(RAW_CC) -E -Wp,-v -xc /dev/null 2>&1 | sed -n '/^#include/,/^End of search/p' | sed -n 's/^ \(.*\)/\1/p')
 
 CFLAGS += $(ARCH_FLAGS) -w -D__NO_INLINE__ -fno-stack-protector -fno-inline -fno-inline-small-functions -fno-indirect-inlining -fno-builtin -fcompare-debug-second -nostdlib -nostdinc -I../../../libxunil/include -I$(GCC_INCLUDES) $(addprefix -I, $(SYS_INCLUDES)) -ggdb3 -O3
 CFLAGS += -DNORMALUNIX -DLINUX -DSNDSERV -D_DEFAULT_SOURCE
