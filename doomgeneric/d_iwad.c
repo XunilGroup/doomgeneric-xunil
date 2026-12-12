@@ -747,7 +747,7 @@ char *D_FindIWAD(int mask, GameMission_t *mission)
     //     }
     // }
 
-    return "doom1.wad";
+    return "/doom1.wad";
 }
 
 // Find all IWADs in the IWAD search path matching the given mask.
