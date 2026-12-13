@@ -13,7 +13,10 @@ endif
 
 
 ifeq ($(KARCH),aarch64)
-    RAW_CC := aarch64-linux-gnu-gcc
+    RAW_CC := $(notdir $(shell command -v aarch64-linux-gnu-gcc || command -v aarch64-unknown-linux-gnu-gcc))
+    ifeq ($(RAW_CC),)
+        $(error Error: no aarch64 gcc found, tried aarch64-linux-gnu-gcc and aarch64-unknown-linux-gnu-gcc)
+    endif
     ARCH_FLAGS := -march=armv8-a -mabi=lp64
     MOLD_FLAGS := -fuse-ld=mold -B$(shell dirname $(shell which mold))
 else ifeq ($(KARCH),x86_64)
